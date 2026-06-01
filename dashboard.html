@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Sistemas Operativos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-page">
+<div class="dashboard-shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="logo">SO</div>
+            <div>
+                <h1 id="bienvenida">Bienvenido</h1>
+                <p>Panel interactivo de aprendizaje con teoría, imágenes, ejemplos, simuladores y evaluaciones.</p>
+            </div>
+        </div>
+        <button class="logout-btn" onclick="cerrarSesion()">Cerrar sesión</button>
+    </header>
+
+    <section class="layout">
+        <aside class="dashboard-card">
+            <h3>Contenido</h3>
+            <div class="progress-box">
+                <span>Progreso de la sesión</span>
+                <div class="progress-bar"><div id="progressFill"></div></div>
+                <strong id="progressText">0 / 6 temas</strong>
+            </div>
+            <div class="menu">
+                <button onclick="mostrar('intro')">Introducción a los S.O</button>
+                <button onclick="mostrar('procesos')">Administración de procesos</button>
+                <button onclick="mostrar('memoria')">Administración de memoria</button>
+                <button onclick="mostrar('es')">Administración de E/S</button>
+                <button onclick="mostrar('archivos')">Sistema de archivos</button>
+                <button onclick="mostrar('proteccion')">Protección y seguridad</button>
+            </div>
+            <div class="side-note">
+                <strong>Tip:</strong> abre cada tema, usa la interacción y contesta la actividad para avanzar en la sesión.
+            </div>
+        </aside>
+
+        <main class="content-card">
+            <div id="contenido" class="welcome-empty">
+                <div>
+                    <span class="badge">Listo para estudiar</span>
+                    <h2>Selecciona una sección</h2>
+                    <p>Elige un tema del menú para ver información ampliada, imágenes de apoyo, ejemplos prácticos, simulaciones y cuestionarios.</p>
+                    <div class="requirement-grid">
+                        <article><b>Teoría</b><span>Subtemas completos del PDF.</span></article>
+                        <article><b>Imagen</b><span>Diagramas reales con fuente.</span></article>
+                        <article><b>Ejemplo</b><span>Caso práctico por unidad.</span></article>
+                        <article><b>Actividad</b><span>Test interactivo por tema.</span></article>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+</div>
+
+<script>
+const imagenes = {
+  intro: "img/iva.jpeg",
+  linea: "img/linea.jpeg",
+  lineaa: "img/lineaa.jpeg",
+  procesos: "img/Image.jpeg",
+  planificador: "img/img.jpeg",
+  dispositivos: "img/disp.jpeg"
+};
+
+const fuentes = {
+  capas: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Linux_kernel_and_Computer_layers.png",
+  kernel: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Kernel_Layout.svg",
+  linux: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Linux_kernel_diagram.png",
+  paging: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Paging.svg",
+  files: "https://commons.wikimedia.org/wiki/Special:Redirect/file/File_Hierarchy.png",
+  desktop: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Desktop_computer_system_diagram_(English).svg",
+  process: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Process_states.svg",
+  io: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Computer_system_bus.svg",
+  security: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Public_key_encryption.svg"
+};
+
+function imgFigure(src, titulo, texto, link){
+  return `<figure class="topic-figure"><img src="${src}" alt="${titulo}" loading="lazy"><figcaption><strong>${titulo}</strong><br>${texto}<br><a href="${link}" target="_blank" rel="noopener">Fuente de imagen</a></figcaption></figure>`;
+}
+function chips(items){ return `<div class="chip-row">${items.map(i => `<span>${i}</span>`).join('')}</div>`; }
+function resumen(items){ return `<div class="summary-grid">${items.map(i => `<article><strong>${i.t}</strong><p>${i.d}</p></article>`).join('')}</div>`; }
+function fuente(items){ return `<div class="source-box"><strong>Fuentes consultadas:</strong><ul>${items.map(i => `<li><a href="${i.u}" target="_blank" rel="noopener">${i.t}</a></li>`).join('')}</ul></div>`; }
+function quiz(id, preguntas){
+  return `<div class="activity"><h3>Actividad / evaluación</h3>${preguntas.map((p,idx)=>`<p><strong>${idx+1}. ${p.q}</strong></p>${p.ops.map(o=>`<label><input type="radio" name="${id}${idx}" value="${o.v}"> ${o.t}</label>`).join('')}`).join('')}<button onclick="calificarTema('${id}', ${preguntas.length})">Calificar actividad</button><h4 id="resultado-${id}"></h4></div>`;
+}
+
+const respuestas = {
+  intro:['b','a','b','a'], procesos:['a','b','a','b'], memoria:['a','a','b','c'], es:['a','a','b','b'], archivos:['a','a','b','b'], proteccion:['a','a','a','b']
+};
+
+const temas = {
+intro: `
+<span class="badge">Unidad 1</span>
+<h2>Introducción a los Sistemas Operativos</h2>
+${imgFigure(fuentes.capas, 'Capas de una computadora', 'El sistema operativo se ubica entre las aplicaciones y el hardware.', 'https://commons.wikimedia.org/wiki/File:Linux_kernel_and_Computer_layers.png')}
+<p>Un <strong>sistema operativo (SO)</strong> es el software base que administra los recursos de una computadora y permite que los usuarios y programas trabajen de manera ordenada. Sin él, cada programa tendría que controlar directamente memoria, CPU, disco, pantalla, teclado y red.</p>
+${chips(['Kernel', 'Hardware', 'Aplicaciones', 'Usuarios', 'Recursos'])}
+<h3>1.1 Definición y concepto</h3><p>El SO actúa como intermediario entre usuario, aplicaciones y hardware. Recibe solicitudes, las valida, asigna recursos y devuelve resultados. Por ejemplo, al guardar un archivo, el SO decide dónde escribirlo, verifica permisos y actualiza la estructura del sistema de archivos.</p>
+<h3>1.2 Funciones y características</h3><ul><li><strong>Administración del procesador:</strong> reparte tiempo de CPU entre procesos.</li><li><strong>Administración de memoria:</strong> asigna RAM y memoria virtual.</li><li><strong>Gestión de archivos:</strong> organiza carpetas, rutas, permisos y metadatos.</li><li><strong>Control de dispositivos:</strong> usa drivers para comunicarse con periféricos.</li><li><strong>Seguridad:</strong> valida usuarios, permisos y accesos.</li><li><strong>Interfaz:</strong> ofrece consola, escritorio gráfico o servicios web.</li></ul>
+<h3>1.3 Evolución histórica</h3>
+<p>La evolución de los sistemas operativos puede verse como una línea del tiempo: primero las computadoras se usaban de forma manual, después llegaron los trabajos por lotes, la multiprogramación, el tiempo compartido, las interfaces gráficas y finalmente los sistemas móviles, en red, virtualizados y en la nube.</p>
+<div class="timeline timeline-pro">
+  <div><b>Década de 1940-1950</b><span>Computadoras sin sistema operativo formal. Los programas se cargaban manualmente.</span></div>
+  <div><b>Década de 1950-1960</b><span>Procesamiento por lotes: varios trabajos se agrupaban para aprovechar mejor la máquina.</span></div>
+  <div><b>Década de 1960-1970</b><span>Multiprogramación y tiempo compartido: varios programas o usuarios podían avanzar al mismo tiempo.</span></div>
+  <div><b>Década de 1980-1990</b><span>Popularización de computadoras personales, interfaces gráficas y sistemas como MS-DOS, Windows, macOS y UNIX/Linux.</span></div>
+  <div><b>Década de 2000-2010</b><span>Sistemas móviles y conectados a internet: Android, iOS, servidores web y administración avanzada de redes.</span></div>
+  <div><b>Actualidad</b><span>Virtualización, contenedores, nube, ciberseguridad, sistemas embebidos e Internet de las Cosas.</span></div>
+</div>
+<div class="image-pair">
+  ${imgFigure(imagenes.linea, 'Línea del tiempo de sistemas operativos 1', 'Primer esquema visual de la evolución de los sistemas operativos a través del tiempo.')}
+  ${imgFigure(imagenes.lineaa, 'Línea del tiempo de sistemas operativos 2', 'Complemento visual con etapas importantes en la historia de los sistemas operativos.')}
+</div>
+<h3>1.4 Clasificación</h3><ul><li><strong>Monousuario / multiusuario.</strong></li><li><strong>Monotarea / multitarea.</strong></li><li><strong>Por lotes, tiempo real, tiempo compartido o distribuido.</strong></li><li><strong>Escritorio, servidor, móvil, embebido o de red.</strong></li></ul>
+<h3>1.5 Estructura: niveles o estratos de diseño</h3><p>La estructura por niveles separa hardware, núcleo, servicios, interfaz y aplicaciones. Esta organización facilita el mantenimiento, reduce errores y mejora la seguridad porque cada capa tiene responsabilidades definidas.</p>
+<h3>1.6 Núcleo</h3>${imgFigure(fuentes.kernel, 'Relación entre aplicaciones, kernel y hardware', 'El kernel administra procesos, memoria, dispositivos e interrupciones.', 'https://commons.wikimedia.org/wiki/File:Kernel_Layout.svg')}<ul><li>Controla procesos e hilos.</li><li>Administra memoria real y virtual.</li><li>Atiende interrupciones y llamadas al sistema.</li><li>Coordina drivers y entrada/salida.</li></ul>
+<h3>Ejemplo práctico</h3><div class="example-box"><p><strong>Abrir un navegador:</strong> el usuario da clic, el SO crea el proceso, reserva memoria, carga archivos desde disco, asigna CPU y permite que el programa use red, pantalla, mouse y teclado sin controlar el hardware directamente.</p></div>
+<h3>Interactividad</h3><div class="activity"><button onclick="toggleInfo('kernelInfo')">Mostrar / ocultar dato del kernel</button><p id="kernelInfo" class="hidden">El kernel trabaja en modo privilegiado, por eso puede controlar recursos críticos que las aplicaciones normales no deben manejar directamente.</p></div>
+${quiz('intro', [{q:'¿Qué es un sistema operativo?',ops:[{v:'a',t:'Un dispositivo físico'},{v:'b',t:'Software que administra recursos'}]},{q:'¿Qué parte se comunica más directamente con el hardware?',ops:[{v:'a',t:'Kernel'},{v:'b',t:'Navegador'}]},{q:'¿Qué clasificación corresponde a varios usuarios?',ops:[{v:'a',t:'Monotarea'},{v:'b',t:'Multiusuario'}]},{q:'¿Para qué sirven las capas?',ops:[{v:'a',t:'Organizar responsabilidades'},{v:'b',t:'Eliminar la memoria'}]}])}
+${fuente([{t:'Silberschatz, Galvin y Gagne - Operating System Concepts',u:'https://www.os-book.com/'},{t:'The Linux Kernel documentation',u:'https://docs.kernel.org/'}])}
+`,
+procesos: `
+<span class="badge">Unidad 2</span><h2>Administración de procesos y del procesador</h2>
+${imgFigure(fuentes.process, 'Estados de un proceso', 'Diagrama de estados típico usado para explicar creación, ejecución, bloqueo y terminación.', 'https://commons.wikimedia.org/wiki/File:Process_states.svg')}
+<p>La administración de procesos permite que varios programas avancen de manera ordenada. El sistema operativo crea, planifica, pausa, reanuda y termina procesos, evitando que un programa monopolice la CPU.</p>
+<h3>2.1 Concepto de proceso</h3><p>Un proceso es un programa en ejecución con código, datos, pila, registros, contador de programa, archivos abiertos y memoria asignada. A diferencia de un programa guardado en disco, el proceso está vivo y consume recursos.</p>
+${resumen([{t:'Programa',d:'Archivo pasivo almacenado.'},{t:'Proceso',d:'Programa ejecutándose con recursos.'},{t:'PCB',d:'Bloque de control con estado, PID, registros y prioridad.'}])}
+<h3>2.2 Estados y transiciones de procesos</h3><ul><li><strong>Nuevo:</strong> se crea.</li><li><strong>Listo:</strong> espera CPU.</li><li><strong>Ejecución:</strong> usa CPU.</li><li><strong>Bloqueado:</strong> espera E/S o evento.</li><li><strong>Terminado:</strong> libera recursos.</li></ul>
+<h3>2.3 Procesos ligeros: hilos o hebras</h3><p>Los hilos comparten el espacio de memoria de un proceso, pero tienen su propio flujo de ejecución. Mejoran la respuesta del sistema, por ejemplo, en un navegador que carga pestañas y reproduce audio simultáneamente.</p>
+<h3>2.4 Concurrencia y secuencialidad</h3><ul><li><strong>Secuencialidad:</strong> una tarea después de otra.</li><li><strong>Concurrencia:</strong> varias tareas avanzan intercaladas.</li><li><strong>Paralelismo:</strong> varias tareas se ejecutan al mismo tiempo en varios núcleos.</li></ul>
+<h3>2.5 Niveles, objetivos y criterios de planificación</h3><p>El planificador busca buen uso de CPU, menor tiempo de espera, respuesta rápida, justicia entre procesos y mayor rendimiento. Puede actuar a largo plazo, mediano plazo o corto plazo.</p>
+<h3>2.6 Técnicas de administración del planificador</h3>${chips(['FCFS/FIFO','SJF','SRTF','Prioridades','Round Robin'])}<ul><li><strong>FCFS/FIFO:</strong> atiende por orden de llegada.</li><li><strong>SJF:</strong> ejecuta primero el proceso más corto.</li><li><strong>SRTF:</strong> versión expropiativa del proceso más corto restante.</li><li><strong>Prioridades:</strong> selecciona según importancia.</li><li><strong>Round Robin:</strong> asigna turnos iguales mediante quantum.</li></ul>
+<h3>Ejemplo práctico</h3><div class="example-box"><p>Si tienes música, navegador y editor abiertos, el SO alterna la CPU entre procesos tan rápido que parecen ejecutarse al mismo tiempo. Cuando el editor espera guardar en disco, puede bloquearse y dejar la CPU a otro proceso.</p></div>
+<h3>Simulador básico FIFO / Round Robin</h3><div class="simulator"><p>Usa ráfagas de CPU separadas por coma. Ejemplo: <code>5,3,8,6</code></p><input id="rafagas" value="5,3,8,6"><button onclick="simularPlanificador('fifo')">Simular FIFO</button><button onclick="simularPlanificador('rr')">Simular Round Robin q=2</button><div id="resultadoPlanificador" class="sim-output"></div></div>
+${quiz('procesos', [{q:'¿Qué es un proceso?',ops:[{v:'a',t:'Programa en ejecución'},{v:'b',t:'Archivo borrado'}]},{q:'¿Qué estado espera CPU?',ops:[{v:'a',t:'Bloqueado'},{v:'b',t:'Listo'}]},{q:'¿Qué técnica usa quantum?',ops:[{v:'a',t:'Round Robin'},{v:'b',t:'FIFO'}]},{q:'¿Qué problema ocurre cuando un proceso espera demasiado?',ops:[{v:'a',t:'Cifrado'},{v:'b',t:'Inanición'}]}])}
+${fuente([{t:'Operating System Concepts - CPU Scheduling',u:'https://www.os-book.com/'},{t:'Linux Scheduler documentation',u:'https://docs.kernel.org/scheduler/'}])}
+`,
+memoria: `
+<span class="badge">Unidad 3</span><h2>Administración de memoria</h2>
+${imgFigure(fuentes.paging, 'Paginación de memoria', 'La memoria virtual divide direcciones lógicas en páginas y memoria física en marcos.', 'https://commons.wikimedia.org/wiki/File:Paging.svg')}
+<p>La administración de memoria controla qué partes de un programa están en RAM, cómo se protegen y cómo se usa el disco como apoyo cuando la memoria física no alcanza.</p>
+<h3>3.1 Política y filosofía</h3><p>La política de memoria decide qué proceso recibe espacio, cuándo se carga, cuándo se libera y qué páginas se reemplazan. La filosofía principal es aprovechar la RAM sin perder protección ni estabilidad.</p>
+<h3>3.2 Memoria real</h3><p>Es la RAM física instalada. Es rápida, pero limitada. El SO evita que un proceso invada el espacio de otro mediante registros base/límite, paginación y permisos.</p>
+<h3>3.3 Organización de memoria virtual</h3><p>La memoria virtual hace que cada proceso crea tener un espacio de direcciones amplio y propio. Se divide en páginas que se mapean a marcos de RAM mediante una tabla de páginas.</p>
+<h3>3.4 Administración de memoria virtual</h3><ul><li><strong>Page fault:</strong> ocurre cuando una página requerida no está en RAM.</li><li><strong>Swap:</strong> intercambio entre RAM y disco.</li><li><strong>Reemplazo:</strong> algoritmos como FIFO, LRU y Clock deciden qué página sale.</li><li><strong>Fragmentación:</strong> desperdicio de espacio interno o externo.</li></ul>
+<h3>Ejemplo práctico</h3><div class="example-box"><p>Si abres un programa pesado y no cabe completo en RAM, el SO carga las páginas necesarias. Si después usas una parte no cargada, ocurre un fallo de página y el sistema trae esa página desde disco.</p></div>
+<h3>Simulador de páginas FIFO</h3><div class="simulator"><p>Secuencia de páginas: <code>1,2,3,4,1,2,5</code>. Marcos:</p><input id="paginas" value="1,2,3,4,1,2,5"><input id="marcos" type="number" value="3"><button onclick="simularFIFO()">Simular FIFO</button><div id="resultadoFIFO" class="sim-output"></div></div>
+${quiz('memoria', [{q:'¿Qué es memoria real?',ops:[{v:'a',t:'RAM física'},{v:'b',t:'Una carpeta'}]},{q:'¿Qué permite la memoria virtual?',ops:[{v:'a',t:'Ejecutar programas usando RAM y disco como apoyo'},{v:'b',t:'Eliminar el procesador'}]},{q:'¿Qué ocurre si una página no está en RAM?',ops:[{v:'a',t:'Se apaga el monitor'},{v:'b',t:'Page fault'}]},{q:'¿Qué algoritmo reemplaza la página más antigua?',ops:[{v:'a',t:'SJF'},{v:'b',t:'Round Robin'},{v:'c',t:'FIFO'}]}])}
+${fuente([{t:'Operating System Concepts - Memory Management',u:'https://www.os-book.com/'},{t:'Microsoft Learn - Virtual memory',u:'https://learn.microsoft.com/en-us/windows/win32/memory/virtual-memory'}])}
+`,
+es: `
+<span class="badge">Unidad 4</span><h2>Administración de Entrada / Salida</h2>
+${imgFigure(fuentes.io, 'Bus y comunicación del sistema', 'Los dispositivos se comunican con CPU y memoria mediante controladores y buses.', 'https://commons.wikimedia.org/wiki/File:Computer_system_bus.svg')}
+<p>La administración de E/S permite que el sistema operativo controle dispositivos como teclado, mouse, impresora, disco, pantalla, cámara, red y USB de manera uniforme.</p>
+<h3>4.1 Dispositivos y manejadores de dispositivos</h3><p>Un dispositivo puede ser de entrada, salida o entrada/salida. El manejador o driver es el software que traduce órdenes generales del SO a instrucciones específicas del hardware.</p>
+<h3>4.2 Mecanismos y funciones de los manejadores</h3><ul><li>Inicializar y configurar dispositivos.</li><li>Atender interrupciones.</li><li>Controlar errores y estados.</li><li>Gestionar buffers y colas.</li><li>Permitir comunicación estándar con el SO.</li></ul>
+<h3>4.3 Estructuras de datos para manejo de dispositivos</h3><p>El SO usa tablas de dispositivos, colas de solicitudes, buffers, descriptores, controladores y registros de estado para organizar operaciones y evitar conflictos.</p>
+<h3>4.4 Operaciones de Entrada / Salida</h3><ul><li><strong>Polling:</strong> el procesador pregunta repetidamente si el dispositivo está listo.</li><li><strong>Interrupciones:</strong> el dispositivo avisa cuando necesita atención.</li><li><strong>DMA:</strong> transfiere datos entre dispositivo y memoria sin usar tanto la CPU.</li><li><strong>Spooling:</strong> cola de trabajos, como impresión.</li><li><strong>Buffering:</strong> almacenamiento temporal para compensar velocidades.</li></ul>
+<h3>Ejemplo práctico</h3><div class="example-box"><p>Al imprimir, el documento entra a una cola de impresión. El usuario puede seguir trabajando mientras el spooler manda trabajos a la impresora en orden.</p></div>
+<h3>Interactividad: cola de impresión</h3><div class="simulator"><input id="trabajoImpresion" placeholder="Nombre del documento"><button onclick="agregarImpresion()">Agregar a cola</button><button onclick="imprimirSiguiente()">Imprimir siguiente</button><ol id="colaImpresion"></ol></div>
+${quiz('es', [{q:'¿Qué es un driver?',ops:[{v:'a',t:'Software que controla un dispositivo'},{v:'b',t:'Una imagen'}]},{q:'¿Qué técnica usa una cola de trabajos?',ops:[{v:'a',t:'Spooling'},{v:'b',t:'Cifrado'}]},{q:'¿Qué método avisa al CPU cuando hay evento?',ops:[{v:'a',t:'Polling'},{v:'b',t:'Interrupción'}]},{q:'¿Qué significa DMA?',ops:[{v:'a',t:'Disco Manual Activo'},{v:'b',t:'Acceso directo a memoria'}]}])}
+${fuente([{t:'Operating System Concepts - I/O Systems',u:'https://www.os-book.com/'},{t:'Linux Device Drivers documentation',u:'https://docs.kernel.org/driver-api/'}])}
+`,
+archivos: `
+<span class="badge">Unidad 5</span><h2>Sistemas de archivos</h2>
+${imgFigure(fuentes.files, 'Modelo jerárquico de archivos', 'Los sistemas de archivos organizan datos en carpetas, subcarpetas y archivos.', 'https://commons.wikimedia.org/wiki/File:File_Hierarchy.png')}
+<p>Un sistema de archivos define cómo se nombran, almacenan, recuperan y protegen los datos en dispositivos de almacenamiento como discos duros, SSD y memorias USB.</p>
+<h3>5.1 Concepto</h3><p>Es el conjunto de estructuras y reglas que permiten guardar archivos de forma ordenada. Ejemplos: NTFS, FAT32, exFAT, ext4, APFS.</p>
+<h3>5.2 Archivo real y virtual</h3><ul><li><strong>Archivo real:</strong> datos almacenados físicamente en disco.</li><li><strong>Archivo virtual:</strong> representación lógica o temporal que el sistema presenta al usuario o programa.</li></ul>
+<h3>5.3 Componentes</h3><ul><li>Archivos y directorios.</li><li>Metadatos: nombre, tamaño, fechas y permisos.</li><li>Tabla de asignación, inodos o MFT.</li><li>Bloques o clusters.</li></ul>
+<h3>5.4 Organización lógica y física</h3><p>La organización lógica es cómo el usuario ve carpetas y archivos. La física es cómo los datos se distribuyen en bloques dentro del dispositivo.</p>
+<h3>5.5 Mecanismos de acceso</h3><ul><li><strong>Secuencial:</strong> lectura en orden.</li><li><strong>Directo:</strong> salto a una posición específica.</li><li><strong>Indexado:</strong> usa índices para localizar bloques.</li></ul>
+<h3>5.6 Manejo de espacio en memoria secundaria</h3><p>El SO controla bloques libres con mapas de bits, listas enlazadas o tablas. También intenta reducir fragmentación y mantener rendimiento.</p>
+<h3>5.7 Modelo jerárquico</h3><p>Organiza información en árbol: raíz, carpetas, subcarpetas y archivos. Facilita búsqueda, permisos y respaldo.</p>
+<h3>5.8 Recuperación en caso de falla</h3><p>Se usan journaling, copias de seguridad, puntos de restauración y verificación de integridad para recuperar datos después de apagones o errores.</p>
+<h3>Ejemplo práctico</h3><div class="example-box"><p>Cuando guardas <code>tarea.docx</code>, el SO registra nombre, permisos, fecha y bloques usados. Si el archivo crece, puede asignar nuevos bloques y actualizar los metadatos.</p></div>
+<h3>Interactividad: árbol de carpetas</h3><div class="simulator"><input id="nuevaCarpeta" placeholder="Nombre de carpeta"><button onclick="agregarCarpeta()">Crear carpeta</button><ul id="arbolCarpetas"><li>/ raíz</li></ul></div>
+${quiz('archivos', [{q:'¿Qué guarda metadatos?',ops:[{v:'a',t:'Nombre, tamaño, fechas y permisos'},{v:'b',t:'Solamente colores'}]},{q:'¿Qué sistema es jerárquico?',ops:[{v:'a',t:'Árbol de carpetas'},{v:'b',t:'Teclado'}]},{q:'¿Qué acceso lee en orden?',ops:[{v:'a',t:'Directo'},{v:'b',t:'Secuencial'}]},{q:'¿Qué ayuda a recuperar fallas?',ops:[{v:'a',t:'Borrar todo'},{v:'b',t:'Journaling y respaldos'}]}])}
+${fuente([{t:'Operating System Concepts - File-System Interface',u:'https://www.os-book.com/'},{t:'Microsoft Learn - File systems',u:'https://learn.microsoft.com/en-us/windows/win32/fileio/file-systems'}])}
+`,
+proteccion: `
+<span class="badge">Unidad 6</span><h2>Protección y seguridad</h2>
+${imgFigure(fuentes.security, 'Cifrado de clave pública', 'La criptografía protege confidencialidad e integridad de la información.', 'https://commons.wikimedia.org/wiki/File:Public_key_encryption.svg')}
+<p>La protección controla el acceso a recursos del sistema. La seguridad busca defender información, servicios y usuarios contra errores, ataques y accesos no autorizados.</p>
+<h3>6.1 Concepto y objetivos</h3><ul><li><strong>Confidencialidad:</strong> solo usuarios autorizados ven información.</li><li><strong>Integridad:</strong> los datos no se alteran indebidamente.</li><li><strong>Disponibilidad:</strong> los servicios funcionan cuando se necesitan.</li><li><strong>Autenticidad:</strong> comprobar identidad y origen.</li></ul>
+<h3>6.2 Clasificación aplicada a la seguridad</h3><ul><li><strong>Física:</strong> protege equipos e instalaciones.</li><li><strong>Lógica:</strong> protege cuentas, permisos, software y datos.</li><li><strong>Administrativa:</strong> políticas, respaldos y procedimientos.</li><li><strong>Red:</strong> firewalls, VPN, segmentación y monitoreo.</li></ul>
+<h3>6.3 Funciones del sistema de protección</h3><ul><li>Autenticación.</li><li>Autorización.</li><li>Auditoría.</li><li>Aislamiento de procesos.</li><li>Control de permisos.</li></ul>
+<h3>6.4 Implantación de matrices de acceso</h3><p>Una matriz de acceso relaciona sujetos con objetos y permisos. Puede implementarse con listas de control de acceso o capacidades.</p><table class="access-table"><tr><th>Usuario/Recurso</th><th>Archivo A</th><th>Carpeta B</th><th>Impresora</th></tr><tr><td>Alumno</td><td>Leer</td><td>Leer</td><td>Usar</td></tr><tr><td>Admin</td><td>Leer/Escribir</td><td>Control total</td><td>Configurar</td></tr><tr><td>Invitado</td><td>Sin acceso</td><td>Leer</td><td>Sin acceso</td></tr></table>
+<h3>6.5 Protección basada en el lenguaje</h3><p>Lenguajes como Java o C# controlan tipos, memoria y permisos para reducir errores. C y C++ dan más control, pero requieren mayor cuidado para evitar desbordamientos.</p>
+<h3>6.6 Validación y amenazas al sistema</h3><ul><li>Malware, ransomware y spyware.</li><li>Phishing e ingeniería social.</li><li>Escalada de privilegios.</li><li>Inyección de código.</li><li>Errores de configuración.</li></ul>
+<h3>6.7 Cifrado</h3><ul><li><strong>Simétrico:</strong> una misma clave cifra y descifra.</li><li><strong>Asimétrico:</strong> clave pública y privada.</li><li><strong>Hash:</strong> huella irreversible para integridad y contraseñas.</li></ul>
+<h3>Ejemplo práctico</h3><div class="example-box"><p>Si un usuario invitado intenta abrir una carpeta privada, el SO revisa su identidad y permisos. Si no tiene autorización, bloquea el acceso y puede registrar el intento.</p></div>
+<h3>Interactividad: matriz de acceso</h3><div class="simulator"><select id="rolAcceso"><option>Alumno</option><option>Admin</option><option>Invitado</option></select><select id="recursoAcceso"><option>Archivo A</option><option>Carpeta B</option><option>Impresora</option></select><button onclick="consultarPermiso()">Consultar permiso</button><div id="resultadoAcceso" class="sim-output"></div></div>
+${quiz('proteccion', [{q:'¿Qué significa confidencialidad?',ops:[{v:'a',t:'Solo usuarios autorizados acceden'},{v:'b',t:'Todos pueden acceder'}]},{q:'¿Qué seguridad protege software y datos?',ops:[{v:'a',t:'Lógica'},{v:'b',t:'Física solamente'}]},{q:'¿Qué hace la autorización?',ops:[{v:'a',t:'Define permisos'},{v:'b',t:'Apaga el sistema'}]},{q:'¿Qué cifrado usa dos claves?',ops:[{v:'a',t:'Simétrico'},{v:'b',t:'Asimétrico'}]}])}
+${fuente([{t:'NIST Cybersecurity Framework',u:'https://www.nist.gov/cyberframework'},{t:'OWASP Top 10',u:'https://owasp.org/www-project-top-ten/'}])}
+`
+};
+
+function toggleInfo(id){ document.getElementById(id).classList.toggle('hidden'); }
+function calificarTema(id,total){
+    let puntos=0; const correctas=respuestas[id];
+    for(let i=0;i<total;i++) if(document.querySelector(`input[name="${id}${i}"]:checked`)?.value===correctas[i]) puntos++;
+    document.querySelectorAll(`input[name^="${id}"]`).forEach(i=>i.disabled=true);
+    const out=document.getElementById(`resultado-${id}`);
+    out.innerText = puntos===total ? `Excelente 👍 ${puntos}/${total}` : `Resultado: ${puntos}/${total}. Repasa y vuelve a intentar después.`;
+    out.style.color = puntos===total ? '#22c55e' : '#fecaca';
+    marcarTema(id);
+}
+const progresoSesion = {};
+function marcarTema(id){
+    progresoSesion[id] = true;
+    actualizarProgreso();
+}
+function actualizarProgreso(){
+    const total = Object.keys(temas).length;
+    const hechos = Object.keys(progresoSesion).filter(k => progresoSesion[k]).length;
+    document.getElementById('progressFill').style.width = ((hechos/total)*100)+'%';
+    document.getElementById('progressText').innerText = `${hechos} / ${total} temas`;
+}
+function simularPlanificador(tipo){
+    const rafagas=(document.getElementById('rafagas').value || '').split(',').map(n=>parseInt(n.trim())).filter(n=>!isNaN(n)&&n>0);
+    if(!rafagas.length){document.getElementById('resultadoPlanificador').innerText='Ingresa ráfagas válidas.'; return;}
+    let texto='';
+    if(tipo==='fifo'){
+        let tiempo=0; texto='<strong>FIFO:</strong><br>' + rafagas.map((r,i)=>{const ini=tiempo; tiempo+=r; return `P${i+1}: ${ini}-${tiempo}`;}).join(' | ');
+    } else {
+        let q=2, restantes=[...rafagas], tiempo=0, pasos=[];
+        while(restantes.some(r=>r>0)) restantes.forEach((r,i)=>{ if(restantes[i]>0){ let uso=Math.min(q,restantes[i]); pasos.push(`P${i+1}: ${tiempo}-${tiempo+uso}`); tiempo+=uso; restantes[i]-=uso; }});
+        texto='<strong>Round Robin q=2:</strong><br>'+pasos.join(' | ');
+    }
+    document.getElementById('resultadoPlanificador').innerHTML=texto;
+}
+function simularFIFO(){
+    const sec=(document.getElementById('paginas').value || '').split(',').map(x=>x.trim()).filter(Boolean);
+    const m=parseInt(document.getElementById('marcos').value)||3; let marcos=[], fallos=0, pasos=[];
+    sec.forEach(p=>{ let hit=marcos.includes(p); if(!hit){fallos++; if(marcos.length>=m) marcos.shift(); marcos.push(p);} pasos.push(`${p}: [${marcos.join(', ')}] ${hit?'hit':'fallo'}`); });
+    document.getElementById('resultadoFIFO').innerHTML=`<strong>Fallos de página:</strong> ${fallos}<br>${pasos.join('<br>')}`;
+}
+const cola=[];
+function agregarImpresion(){ const t=document.getElementById('trabajoImpresion').value.trim() || `Documento ${cola.length+1}`; cola.push(t); document.getElementById('trabajoImpresion').value=''; renderCola(); }
+function imprimirSiguiente(){ cola.shift(); renderCola(); }
+function renderCola(){ document.getElementById('colaImpresion').innerHTML = cola.length ? cola.map(x=>`<li>${x}</li>`).join('') : '<li>No hay trabajos pendientes</li>'; }
+function agregarCarpeta(){ const n=document.getElementById('nuevaCarpeta').value.trim(); if(!n) return; const li=document.createElement('li'); li.textContent='/ '+n; document.getElementById('arbolCarpetas').appendChild(li); document.getElementById('nuevaCarpeta').value=''; }
+function consultarPermiso(){
+    const rol=document.getElementById('rolAcceso').value, rec=document.getElementById('recursoAcceso').value;
+    const permisos={Alumno:{'Archivo A':'Leer','Carpeta B':'Leer','Impresora':'Usar'},Admin:{'Archivo A':'Leer/Escribir','Carpeta B':'Control total','Impresora':'Configurar'},Invitado:{'Archivo A':'Sin acceso','Carpeta B':'Leer','Impresora':'Sin acceso'}};
+    document.getElementById('resultadoAcceso').innerHTML=`<strong>${rol}</strong> sobre <strong>${rec}</strong>: ${permisos[rol][rec]}`;
+}
+
+if (localStorage.getItem("sesionActiva") !== "true") { window.location.href = "index.html"; }
+let usuario = JSON.parse(localStorage.getItem("usuarioActivo"));
+if (usuario) { document.getElementById("bienvenida").innerText = "Bienvenido, " + usuario.nombre; }
+function mostrar(seccion) {
+    let contenido = document.getElementById("contenido"); contenido.classList.remove("welcome-empty");
+    document.querySelectorAll(".menu button").forEach(btn => btn.classList.remove("active"));
+    const activeButton = Array.from(document.querySelectorAll(".menu button")).find(btn => btn.getAttribute("onclick").includes("'" + seccion + "'"));
+    if (activeButton) activeButton.classList.add("active");
+    contenido.innerHTML = temas[seccion] || '<h2>Sección no encontrada</h2>'; contenido.scrollTop = 0;
+}
+function cerrarSesion() { localStorage.removeItem("sesionActiva"); localStorage.removeItem("usuarioActivo"); window.location.href = "index.html"; }
+actualizarProgreso();
+</script>
+</body>
+</html>

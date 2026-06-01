@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Sistemas Operativos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+    <section class="auth-shell">
+        <div class="hero-panel">
+            <span class="badge">Proyecto interactivo</span>
+            <h1>Sistemas Operativos</h1>
+            <p>Aprende, navega por unidades y responde actividades desde un dashboard moderno.</p>
+            <div class="hero-stats">
+                <div><strong>6</strong><span>Temas</span></div>
+                <div><strong>6</strong><span>Quizzes</span></div>
+                <div><strong>100%</strong><span>Web</span></div>
+            </div>
+        </div>
+
+        <div class="login-box glass-card">
+            <div class="tabs">
+                <button class="tab active" onclick="cambiarTab('registro')">Registro</button>
+                <button class="tab" onclick="cambiarTab('login')">Iniciar sesión</button>
+            </div>
+
+            <div id="registro" class="form-panel active">
+                <h2>Crear cuenta</h2>
+                <p class="muted">Guarda tus datos de forma local en este navegador.</p>
+                <label>Nombre</label>
+                <input type="text" id="nombre" placeholder="Tu nombre">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="correo@ejemplo.com">
+                <label>Contraseña</label>
+                <input type="password" id="password" placeholder="Mínimo 4 caracteres">
+                <button class="primary-btn" onclick="registrar()">Registrarse</button>
+            </div>
+
+            <div id="login" class="form-panel">
+                <h2>Bienvenido de nuevo</h2>
+                <p class="muted">Entra con el correo y contraseña registrados.</p>
+                <label>Email</label>
+                <input type="email" id="loginEmail" placeholder="correo@ejemplo.com">
+                <label>Contraseña</label>
+                <input type="password" id="loginPassword" placeholder="Tu contraseña">
+                <button class="primary-btn" onclick="login()">Entrar al dashboard</button>
+                <button class="secondary-btn" onclick="entrarInvitado()">Entrar como invitado</button>
+            </div>
+
+            <p id="mensaje" class="message"></p>
+        </div>
+    </section>
+
+<script src="js/funciones.js"></script>
+</body>
+</html>
